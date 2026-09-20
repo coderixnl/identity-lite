@@ -36,8 +36,8 @@ public class IdentityLiteClient implements ClientModInitializer {
 
 		net.minecraft.client.KeyMapping morphKeyBinding = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(new net.minecraft.client.KeyMapping(
 				"key.identity_lite.morph",
-				com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
-				org.lwjgl.glfw.GLFW.GLFW_KEY_GRAVE_ACCENT,
+				com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD,
+				com.mojang.blaze3d.platform.InputConstants.KEY_GRAVE,
 				net.minecraft.client.KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath(IdentityLite.MOD_ID, "morph"))
 		));
 

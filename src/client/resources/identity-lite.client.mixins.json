@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"EntityRenderDispatcherMixin",
-		"InventoryScreenMixin"
+		"InventoryScreenMixin",
+		"LivingEntitySwingAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
