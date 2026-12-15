@@ -19,6 +19,9 @@ public class InventoryScreenMixin {
      * renderer, bypassing EntityRenderDispatcher#extractEntity. Swap the
      * player for its morph at the call site.
      */
+    private static final org.slf4j.Logger LOGGER =
+            org.slf4j.LoggerFactory.getLogger("IdentityLite-InventoryMixin");
+
     @ModifyArg(
             method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At(value = "INVOKE",
@@ -27,6 +30,8 @@ public class InventoryScreenMixin {
     private static Entity identityLite$renderMorphInInventory(Entity entity) {
         if (entity instanceof IMorphedPlayer morphedPlayer) {
             LivingEntity morph = morphedPlayer.getMorphEntity();
+            LOGGER.info("paper-doll: entity={} morph={}", entity.getClass().getSimpleName(),
+                    morph == null ? "null" : morph.getClass().getSimpleName());
             if (morph != null) {
                 return morph;
             }
