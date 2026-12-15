@@ -31,12 +31,16 @@ public class MorphScreen extends Screen {
         if (minecraft.level != null && availableMorphs.isEmpty()) {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 try {
-                    net.minecraft.world.entity.Entity entity = type.create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    // 26.4: create(level, reason) returns null when canSpawn() fails
+                    // (feature flags, peaceful-only mobs). ignoreChecks bypasses that.
+                    net.minecraft.world.entity.EntitySpawnRequest request =
+                            new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.COMMAND, true);
+                    net.minecraft.world.entity.Entity entity = type.create(minecraft.level, request);
                     if (entity instanceof LivingEntity living) {
                         living.setId(1000000 + availableMorphs.size());
                         availableMorphs.add(new MorphOption(type, living, false));
 
-                        net.minecraft.world.entity.Entity babyEntity = type.create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                        net.minecraft.world.entity.Entity babyEntity = type.create(minecraft.level, request);
                         if (babyEntity instanceof Mob babyMob) {
                             babyMob.setBaby(true);
                             if (babyMob.isBaby()) {
