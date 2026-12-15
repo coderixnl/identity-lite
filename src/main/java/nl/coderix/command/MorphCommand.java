@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,9 +31,12 @@ public class MorphCommand {
                 .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .then(Commands.argument("type", IdentifierArgument.id())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
-                                        getLivingEntityTypeIds(context.getSource()), builder
-                                ))
+                                .suggests((context, builder) -> {
+                                    for (Identifier id : getLivingEntityTypeIds(context.getSource())) {
+                                        builder.suggest(id.toString());
+                                    }
+                                    return builder.buildFuture();
+                                })
                                 .executes(context -> morph(
                                         context.getSource(),
                                         EntityArgument.getPlayers(context, "targets"),

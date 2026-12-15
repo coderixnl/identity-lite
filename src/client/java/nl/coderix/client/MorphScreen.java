@@ -59,8 +59,10 @@ public class MorphScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        final int mouseX = context.mouseX();
+        final int mouseY = context.mouseY();
 
         if (availableMorphs.isEmpty()) return;
 
@@ -84,8 +86,8 @@ public class MorphScreen extends Screen {
             MorphOption option = availableMorphs.get(i);
             LivingEntity entity = option.displayEntity();
             try {
-                net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(
-                        context, x, y, x + ICON_SIZE, y + ICON_SIZE, 15, 0.05f, (float)mouseX, (float)mouseY, entity
+                net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+                        context, x, y, x + ICON_SIZE, y + ICON_SIZE, 0.05f, 15.0F, entity
                 );
             } catch (Exception e) {
                 context.centeredText(this.font, Component.literal(BuiltInRegistries.ENTITY_TYPE.getKey(option.type()).getPath()), x + ICON_SIZE / 2, y + ICON_SIZE / 2 - 4, 0xFFFFFF);
