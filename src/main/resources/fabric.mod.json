@@ -2,14 +2,15 @@
 	"schemaVersion": 1,
 	"id": "identity-lite",
 	"version": "${version}",
-	"name": "identity-lite",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Identity Lite",
+	"description": "A lightweight Fabric mod that lets server operators morph into any entity, inspired by the Identity mod.",
 	"authors": [
-		"Me!"
+		"coderixnl"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://www.curseforge.com/minecraft/mc-mods/identity-lite",
+		"sources": "https://github.com/coderixnl/identity-lite",
+		"issues": "https://github.com/coderixnl/identity-lite/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/identity-lite/icon.png",
@@ -33,8 +34,8 @@
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
 	}
