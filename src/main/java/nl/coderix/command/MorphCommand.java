@@ -1,7 +1,6 @@
 package nl.coderix.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -10,6 +9,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
@@ -68,12 +68,12 @@ public class MorphCommand {
                                         IdentifierArgument.getId(context, "type"),
                                         false
                                 ))
-                                .then(Commands.argument("baby", BoolArgumentType.bool())
+                                .then(Commands.argument("baby", BooleanArgument.bool())
                                         .executes(context -> morph(
                                                 context.getSource(),
                                                 EntityArgument.getPlayers(context, "targets"),
                                                 IdentifierArgument.getId(context, "type"),
-                                                BoolArgumentType.getBool(context, "baby")
+                                                BooleanArgument.getBool(context, "baby")
                                         )))))
         );
 
