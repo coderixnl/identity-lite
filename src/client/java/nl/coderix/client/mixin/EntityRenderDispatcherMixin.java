@@ -37,13 +37,24 @@ public class EntityRenderDispatcherMixin {
                     morph.yBodyRotO = livingEntity.yBodyRotO;
                     morph.yHeadRot = livingEntity.yHeadRot;
                     morph.yHeadRotO = livingEntity.yHeadRotO;
-                    morph.attackAnim = livingEntity.attackAnim;
-                    morph.swinging = livingEntity.swinging;
                 }
 
                 // Extract and return the morph state instead of the player state
                 EntityRenderDispatcher dispatcher = (EntityRenderDispatcher) (Object) this;
-                EntityRenderState state = dispatcher.extractEntity(morph, f);
+                LivingEntitySwingAccessor morphSwing = (LivingEntitySwingAccessor) morph;
+                LivingEntity.SwingState originalSwing = morphSwing.identityLite$getSwingState();
+                EntityRenderState state;
+                try {
+                    // 26.3 stores the hand, swing type and interpolated progress together.
+                    // Borrow the player's state only while extracting this frame.
+                    if (entity instanceof LivingEntity livingEntity) {
+                        morphSwing.identityLite$setSwingState(
+                                ((LivingEntitySwingAccessor) livingEntity).identityLite$getSwingState());
+                    }
+                    state = dispatcher.extractEntity(morph, f);
+                } finally {
+                    morphSwing.identityLite$setSwingState(originalSwing);
+                }
                 cir.setReturnValue(state);
             }
         }

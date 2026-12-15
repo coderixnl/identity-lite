@@ -77,6 +77,12 @@ jar {
 	}
 }
 
+// Generated resources are included in the sources archive. Respect their producer
+// when data generation and packaging are requested in the same invocation.
+tasks.named('sourcesJar') {
+    mustRunAfter tasks.named('runDatagen')
+}
+
 // configure the maven publication
 publishing {
 	publications {

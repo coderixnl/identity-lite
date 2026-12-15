@@ -3,6 +3,9 @@ package nl.coderix.client;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
@@ -25,18 +28,26 @@ public class MorphScreen extends Screen {
         super(Component.literal("Выбор моба"));
     }
 
+    private static final org.slf4j.Logger LOGGER =
+            org.slf4j.LoggerFactory.getLogger("IdentityLite-MorphScreen");
+
     @Override
     protected void init() {
         super.init();
+        LOGGER.info("init(): level={}, existing={}", minecraft.level, availableMorphs.size());
         if (minecraft.level != null && availableMorphs.isEmpty()) {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 try {
-                    net.minecraft.world.entity.Entity entity = type.create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    // 26.4: create(level, reason) returns null when canSpawn() fails
+                    // (feature flags, peaceful-only mobs). ignoreChecks bypasses that.
+                    net.minecraft.world.entity.EntitySpawnRequest request =
+                            new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.COMMAND, true);
+                    net.minecraft.world.entity.Entity entity = type.create(minecraft.level, request);
                     if (entity instanceof LivingEntity living) {
                         living.setId(1000000 + availableMorphs.size());
                         availableMorphs.add(new MorphOption(type, living, false));
 
-                        net.minecraft.world.entity.Entity babyEntity = type.create(minecraft.level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                        net.minecraft.world.entity.Entity babyEntity = type.create(minecraft.level, request);
                         if (babyEntity instanceof Mob babyMob) {
                             babyMob.setBaby(true);
                             if (babyMob.isBaby()) {
@@ -46,9 +57,10 @@ public class MorphScreen extends Screen {
                         }
                     }
                 } catch (Exception e) {
-                    // Ignore
+                    LOGGER.warn("Failed to create morph for {}: {}", BuiltInRegistries.ENTITY_TYPE.getKey(type), e.toString());
                 }
             }
+            LOGGER.info("init(): collected {} morph options", availableMorphs.size());
         }
 
         int startX = width / 2 - 100;
@@ -59,8 +71,10 @@ public class MorphScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        final int mouseX = context.mouseX();
+        final int mouseY = context.mouseY();
 
         if (availableMorphs.isEmpty()) return;
 
@@ -82,11 +96,22 @@ public class MorphScreen extends Screen {
             context.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, 0x80000000);
 
             MorphOption option = availableMorphs.get(i);
-            LivingEntity entity = option.displayEntity();
             try {
-                net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(
-                        context, x, y, x + ICON_SIZE, y + ICON_SIZE, 15, 0.05f, (float)mouseX, (float)mouseY, entity
+                // Build the render state ourselves (same as the private
+                // EntityPortraitWidget.extractRenderState) so we can fit each entity:
+                // vanilla uses a fixed 30f scale (px per block) tuned for its 49x70 paper-doll
+                // slot; our cells are 40x40 and mobs vary wildly in size.
+                EntityRenderState state = buildRenderState(option.displayEntity());
+                float extent = Math.max(Math.max(state.boundingBoxWidth, state.boundingBoxHeight), 0.5F);
+                float scale = Math.min(Math.max((ICON_SIZE - 8) / extent, 5.0F), 30.0F);
+
+                // The PiP render state captures the current scissor rect, so clipping here
+                // guarantees big entities (dragon, golem) never spill into neighbouring cells.
+                context.enableScissor(x, y, x + ICON_SIZE, y + ICON_SIZE);
+                net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+                        context, x, y, x + ICON_SIZE, y + ICON_SIZE, scale, 0.0625F, 0.025F, state
                 );
+                context.disableScissor();
             } catch (Exception e) {
                 context.centeredText(this.font, Component.literal(BuiltInRegistries.ENTITY_TYPE.getKey(option.type()).getPath()), x + ICON_SIZE / 2, y + ICON_SIZE / 2 - 4, 0xFFFFFF);
             }
@@ -147,6 +172,22 @@ public class MorphScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Mirrors the private EntityPortraitWidget.extractRenderState in 26.4. */
+    private EntityRenderState buildRenderState(net.minecraft.world.entity.Entity entity) {
+        EntityRenderer<? super net.minecraft.world.entity.Entity, ?> renderer =
+                minecraft.getEntityRenderDispatcher().getRenderer(entity);
+        EntityRenderState state = renderer.createRenderState(entity, 1.0F);
+        state.shadowPieces.clear();
+        state.outlineColor = 0;
+        if (state instanceof LivingEntityRenderState living) {
+            living.boundingBoxWidth /= living.scale;
+            living.boundingBoxHeight /= living.scale;
+            living.eyeHeight /= living.scale;
+            living.scale = 1.0F;
+        }
+        return state;
     }
 
     private record MorphOption(EntityType<?> type, LivingEntity displayEntity, boolean baby) {
