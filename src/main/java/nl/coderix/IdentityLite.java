@@ -49,8 +49,8 @@ public class IdentityLite implements ModInitializer {
 						try {
 							net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.parse(payload.morphTypeId());
 							EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id);
-							if (type == null) {
-								LOGGER.warn("Unknown morph type id from client: {}", payload.morphTypeId());
+							if (type == null || !MorphCommand.isLivingEntityType(player.level(), type)) {
+								LOGGER.warn("Rejected morph request: unknown or non-living entity type '{}'", sanitizeForLog(payload.morphTypeId()));
 								return;
 							}
 							morphedPlayer.setMorph(type, payload.baby());
@@ -62,7 +62,7 @@ public class IdentityLite implements ModInitializer {
 								ServerPlayNetworking.send(tracker, syncPayload);
 							}
 						} catch (Exception e) {
-							LOGGER.error("Failed to parse morph id from client: {}", payload.morphTypeId(), e);
+							LOGGER.error("Failed to parse morph id from client: '{}'", sanitizeForLog(payload.morphTypeId()), e);
 						}
 					}
 				}
@@ -82,5 +82,10 @@ public class IdentityLite implements ModInitializer {
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, _)
 				-> MorphCommand.register(dispatcher, registryAccess));
+	}
+
+	/** Strips CR/LF and other control characters to prevent log injection. */
+	private static String sanitizeForLog(String value) {
+		return value.replaceAll("[\\x00-\\x1F\\x7F]", "_");
 	}
 }

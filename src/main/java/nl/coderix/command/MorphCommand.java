@@ -125,7 +125,7 @@ public class MorphCommand {
         return targets.size();
     }
 
-    private static boolean isLivingEntityType(Level level, EntityType<?> type) {
+    public static boolean isLivingEntityType(Level level, EntityType<?> type) {
         Entity entity;
         try {
             entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
