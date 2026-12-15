@@ -13,6 +13,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,9 +28,14 @@ import java.util.List;
 public class MorphCommand {
     private static volatile List<Identifier> livingEntityTypeIds;
 
+    // MC 26.4: CommandBox.convertNodePermissionCheck rejects raw lambdas in
+    // requires(); only PermissionProviderCheck (or fabric's PermissionPredicates) is accepted.
+    private static final PermissionProviderCheck<CommandSourceStack> REQUIRES_GAMEMASTER =
+            new PermissionProviderCheck<>(new PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess) {
         dispatcher.register(Commands.literal("morph")
-                .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                .requires(REQUIRES_GAMEMASTER)
                 .then(Commands.argument("targets", EntityArgument.players())
                         .then(Commands.argument("type", IdentifierArgument.id())
                                 .suggests((context, builder) -> {
@@ -53,7 +60,7 @@ public class MorphCommand {
         );
 
         dispatcher.register(Commands.literal("unmorph")
-                .requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+                .requires(REQUIRES_GAMEMASTER)
                 .then(Commands.argument("targets", EntityArgument.players())
                         .executes(context -> {
                             CommandSourceStack source = context.getSource();
