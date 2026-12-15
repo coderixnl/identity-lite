@@ -6,6 +6,7 @@
 		"LevelExtractorMixin",
 		"EntityRenderDispatcherMixin",
 		"InventoryScreenMixin",
+		"CreativeInventoryScreenMixin",
 		"LivingEntitySwingAccessor"
 	],
 	"injectors": {
