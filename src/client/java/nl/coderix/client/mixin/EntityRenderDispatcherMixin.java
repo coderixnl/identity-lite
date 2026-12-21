@@ -50,18 +50,15 @@ public class EntityRenderDispatcherMixin {
                     // 26.3 stores the hand, swing type and interpolated progress together.
                     // Borrow the player's state only while extracting this frame.
                     if (entity instanceof LivingEntity livingEntity) {
-                        morphSwing.identityLite$setSwingState(
-                                ((LivingEntitySwingAccessor) livingEntity).identityLite$getSwingState());
+                        LivingEntitySwingAccessor playerSwing =
+                                (LivingEntitySwingAccessor) livingEntity;
+                        morphSwing.identityLite$setSwingState(playerSwing.identityLite$getSwingState());
                         // The morph entity never ticks, so its walk phase stays at zero;
-                        // drive it from the player's phase so limbs animate while walking.
-                        WalkAnimationState walk = morphSwing.identityLite$getWalkAnimation();
-                        WalkAnimationState playerWalk =
-                                ((LivingEntitySwingAccessor) livingEntity).identityLite$getWalkAnimation();
-                        if (walk != playerWalk) {
-                            morphSwing.identityLite$setWalkAnimation(new WalkAnimationState());
-                            walk = morphSwing.identityLite$getWalkAnimation();
-                        }
-                        walk.update(f, 0.4F, morph.isBaby() ? 3.0F : 1.0F);
+                        // point it at the player's WalkAnimationState for this frame so
+                        // phase and speed match the player exactly. Do NOT call update():
+                        // vanilla drives it once per tick, and per-frame updates would
+                        // spin the legs several times faster than normal.
+                        morphSwing.identityLite$setWalkAnimation(playerSwing.identityLite$getWalkAnimation());
                     }
                     state = dispatcher.extractEntity(morph, f);
                 } finally {
