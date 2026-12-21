@@ -2,6 +2,7 @@ package nl.coderix.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -24,6 +25,7 @@ public class MorphScreen extends Screen {
     // Adult shows every living type; Baby shows only babyable types.
     // Default is Adult so the menu opens on the full list.
     private boolean babyMode = false;
+    private Checkbox variantToggle;
     private static final int ICONS_PER_ROW = 6;
     private static final int ICON_SIZE = 40;
     private static final int PADDING = 10;
@@ -74,14 +76,16 @@ public class MorphScreen extends Screen {
             this.minecraft.setScreenAndShow(null);
         }).bounds(startX, 10, 200, 20).build());
 
-        // Variant toggle: compact segmented Adult/Baby switch under the
-        // reset button (two 70px buttons, centered). Rebuilds grid on click.
-        int toggleWidth = 70;
-        int toggleX = width / 2 - toggleWidth;
-        this.addRenderableWidget(Button.builder(Component.literal("Обычные"), button -> setBabyMode(false))
-                .bounds(toggleX, 35, toggleWidth, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Детские"), button -> setBabyMode(true))
-                .bounds(toggleX + toggleWidth, 35, toggleWidth, 20).build());
+        // Variant toggle: a single checkbox under the reset button. The
+        // label shows the mode you would switch TO; the grid rebuilds on
+        // change. Starts unchecked = Adult (default) mode.
+        this.variantToggle = Checkbox.builder(
+                        Component.literal("Детские"), this.font)
+                .pos(width / 2 - 60, 35)
+                .selected(false)
+                .onValueChange((checkbox, value) -> setBabyMode(value))
+                .build();
+        this.addRenderableWidget(this.variantToggle);
     }
 
     private void setBabyMode(boolean baby) {
@@ -89,6 +93,10 @@ public class MorphScreen extends Screen {
         this.babyMode = baby;
         refreshOptions();
         this.scrollOffset = 0;
+        // Label shows the mode you would switch to next.
+        if (this.variantToggle != null) {
+            this.variantToggle.setMessage(Component.literal(baby ? "Обычные" : "Детские"));
+        }
     }
 
     /** Rebuilds the visible option list for the active mode. */
