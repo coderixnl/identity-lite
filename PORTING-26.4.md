@@ -215,6 +215,15 @@ Vulkan-бэкенд (`renderpearl`).
    CurseForge/Modrinth не подтверждена.
 4. Ветка `26.3` остаётся «стабильной» с известным крашем `0xC0000005`, который
    на 26.4 не воспроизводится — хотфикс в 26.3 сознательно не делался.
+5. Security-review 2026-12-21 (`network/` + `command/`, критичных находок нет),
+   отложено на будущие фиксы два Low:
+   - `IdentityLite.java` (serverbound-хендлер `MorphRequestPayload`): в
+     `MorphSyncPayload` рассылается сырая строка клиента вместо канонического
+     `EntityType.getKey(type).toString()` — команда и payload-путь шлют разные
+     representation одного морфа (формат рассинхронизирован, injection нет);
+   - `MorphCommand.getLivingEntityTypeIds`: `livingEntityTypeIds` кэшируется
+     статически навсегда и устаревает между мирами/измерениями — suggestions
+     могут быть stale; нужен сброс кэша при смене мира.
 
 ## Сводка по рискам
 
