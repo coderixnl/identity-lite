@@ -13,7 +13,7 @@
 ## 2. Verify
 
 - [x] 2.1 `./gradlew build` passes
-- [ ] 2.2 Manual: toggle Adult/Baby, select a baby mob (e.g. cow),
+- [x] 2.2 Manual: toggle Adult/Baby, select a baby mob (e.g. cow),
   confirm baby rendering and persistence across menu reopen
 - [x] 2.3 `openspec validate morph-menu-baby-toggle` passes
 
