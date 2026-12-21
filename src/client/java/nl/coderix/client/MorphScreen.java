@@ -74,12 +74,14 @@ public class MorphScreen extends Screen {
             this.minecraft.setScreenAndShow(null);
         }).bounds(startX, 10, 200, 20).build());
 
-        // Variant toggle: Adult (default) vs Baby. Rebuilds the grid on click.
-        int toggleWidth = 160;
+        // Variant toggle: compact segmented Adult/Baby switch under the
+        // reset button (two 70px buttons, centered). Rebuilds grid on click.
+        int toggleWidth = 70;
+        int toggleX = width / 2 - toggleWidth;
         this.addRenderableWidget(Button.builder(Component.literal("Обычные"), button -> setBabyMode(false))
-                .bounds(startX - toggleWidth - 10, 35, toggleWidth, 20).build());
+                .bounds(toggleX, 35, toggleWidth, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Детские"), button -> setBabyMode(true))
-                .bounds(startX + 210, 35, toggleWidth, 20).build());
+                .bounds(toggleX + toggleWidth, 35, toggleWidth, 20).build());
     }
 
     private void setBabyMode(boolean baby) {
@@ -161,8 +163,8 @@ public class MorphScreen extends Screen {
         double mouseY = event.y();
 
         int startX = (width - (ICONS_PER_ROW * (ICON_SIZE + PADDING))) / 2;
-        int startY = 40;
-        int visibleRows = (height - 60) / (ICON_SIZE + PADDING);
+        int startY = 60;
+        int visibleRows = (height - 80) / (ICON_SIZE + PADDING);
 
         for (int i = 0; i < availableMorphs.size(); i++) {
             int row = i / ICONS_PER_ROW - scrollOffset;
@@ -187,7 +189,7 @@ public class MorphScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int maxOffset = Math.max(0, (availableMorphs.size() + ICONS_PER_ROW - 1) / ICONS_PER_ROW - (height - 60) / (ICON_SIZE + PADDING));
+        int maxOffset = Math.max(0, (availableMorphs.size() + ICONS_PER_ROW - 1) / ICONS_PER_ROW - (height - 80) / (ICON_SIZE + PADDING));
         scrollOffset -= (int) Math.signum(verticalAmount);
         if (scrollOffset < 0) scrollOffset = 0;
         if (scrollOffset > maxOffset) scrollOffset = maxOffset;
