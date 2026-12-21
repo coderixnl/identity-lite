@@ -70,18 +70,19 @@ public class MorphScreen extends Screen {
         }
         refreshOptions();
 
-        int startX = width / 2 - 100;
+        // Horizontal group centered on screen: reset button + variant
+        // checkbox side by side. Checkbox label shows the mode to switch
+        // TO; unchecked = Adult (default) mode.
+        int groupWidth = 200 + 10 + 90;
+        int groupX = width / 2 - groupWidth / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Превратиться обратно в игрока"), button -> {
             ClientPlayNetworking.send(new MorphRequestPayload("", false));
             this.minecraft.setScreenAndShow(null);
-        }).bounds(startX, 10, 200, 20).build());
+        }).bounds(groupX, 10, 200, 20).build());
 
-        // Variant toggle: a single checkbox under the reset button. The
-        // label shows the mode you would switch TO; the grid rebuilds on
-        // change. Starts unchecked = Adult (default) mode.
         this.variantToggle = Checkbox.builder(
                         Component.literal("Детские"), this.font)
-                .pos(width / 2 - 60, 35)
+                .pos(groupX + 210, 10)
                 .selected(false)
                 .onValueChange((checkbox, value) -> setBabyMode(value))
                 .build();
@@ -171,8 +172,8 @@ public class MorphScreen extends Screen {
         double mouseY = event.y();
 
         int startX = (width - (ICONS_PER_ROW * (ICON_SIZE + PADDING))) / 2;
-        int startY = 60;
-        int visibleRows = (height - 80) / (ICON_SIZE + PADDING);
+        int startY = 40;
+        int visibleRows = (height - 60) / (ICON_SIZE + PADDING);
 
         for (int i = 0; i < availableMorphs.size(); i++) {
             int row = i / ICONS_PER_ROW - scrollOffset;
@@ -197,7 +198,7 @@ public class MorphScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int maxOffset = Math.max(0, (availableMorphs.size() + ICONS_PER_ROW - 1) / ICONS_PER_ROW - (height - 80) / (ICON_SIZE + PADDING));
+        int maxOffset = Math.max(0, (availableMorphs.size() + ICONS_PER_ROW - 1) / ICONS_PER_ROW - (height - 60) / (ICON_SIZE + PADDING));
         scrollOffset -= (int) Math.signum(verticalAmount);
         if (scrollOffset < 0) scrollOffset = 0;
         if (scrollOffset > maxOffset) scrollOffset = maxOffset;
