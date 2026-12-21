@@ -25,10 +25,43 @@ VERSION_SPECIFIC_PREFIXES = (
 )
 
 
-def git(args):
-    return subprocess.run(
-        ["git"] + args, capture_output=True, text=True, check=True
-    ).stdout
+def git(args, check=True):
+    """Run a git command and return its stdout.
+
+    Returns None instead of raising when check is false and git fails, so
+    callers can turn expected failures (a branch that does not exist locally)
+    into readable messages.
+    """
+    result = subprocess.run(
+        ["git"] + args, capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        if check:
+            raise CalledProcessError(args, result)
+        return None
+    return result.stdout
+
+
+class CalledProcessError(RuntimeError):
+    def __init__(self, args, result):
+        self.args_ = args
+        self.stderr = result.stderr.strip()
+        super().__init__("git " + " ".join(args) + ": " + self.stderr)
+
+
+def resolve_ref(ref):
+    """Return the ref as-is, or its origin/<ref> counterpart if it exists.
+
+    Version branches are usually consumed straight from origin, so a plain
+    `python scripts/check-drift.py 26.3 26.4` should work without a local
+    checkout of both branches.
+    """
+    if git(["rev-parse", "--verify", "--quiet", ref], check=False) is not None:
+        return ref
+    remote = f"origin/{ref}"
+    if git(["rev-parse", "--verify", "--quiet", remote], check=False) is not None:
+        return remote
+    return None
 
 
 def main():
@@ -36,6 +69,22 @@ def main():
         print(__doc__)
         sys.exit(2)
     stable, current = sys.argv[1], sys.argv[2]
+
+    refs = {}
+    for name, ref in (("stable", stable), ("current", current)):
+        resolved = resolve_ref(ref)
+        if resolved is None:
+            print(
+                f"error: {name} branch '{ref}' not found locally or under "
+                f"origin/. Run 'git fetch' or pass a full ref such as "
+                f"origin/{ref}.",
+                file=sys.stderr,
+            )
+            sys.exit(2)
+        refs[name] = resolved
+    stable, current = refs["stable"], refs["current"]
+    if stable != sys.argv[1] or current != sys.argv[2]:
+        print(f"resolved refs: stable={stable} current={current}")
 
     merge_base = git(["merge-base", stable, current]).strip()
 
