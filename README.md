@@ -1,9 +1,85 @@
-# identity-lite
+# Identity Lite
 
-## Setup
+Лёгкий Fabric-мод для Minecraft, в котором игрок морфится в выбранного моба:
+внешность, размеры, анимации и иконка в инвентаре (paper-doll) остаются у игрока,
+при этом рендерится сущность морфа. Вдохновлено модом Identity.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+## Возможности
 
-## License
+- **Меню морфа** по клавише `~` (`key.identity_lite.morph`): сетка иконок
+  взрослых и детёнышей мобов с прокруткой и кнопкой сброса. Требует прав
+  GameMaster; без них показывается overlay-сообщение.
+- **Команды** `/morph <игроки> <идентификатор_типа> [baby]` и
+  `/unmorph <игроки>` с автодополнением по living-сущностям и сообщениями
+  об успехе/ошибке.
+- **Рендер**: подмена render state игрока на морф
+  (`EntityRenderDispatcher#extractEntity`), paper-doll в инвентаре и
+  креатив-инвентаре.
+- **Сеть**: морф синхронизируется через payload'ы `MorphSyncPayload`
+  (clientbound) и `MorphRequestPayload` (serverbound), в том числе при
+  старте тракинга другого игрока.
+- **Персистентность**: морф хранится в NBT игрока и переживает reconnect
+  и перезагрузку мира.
+- **Безопасность**: запрос морфа проверяется на тип `LivingEntity`,
+  логируемые идентификаторы санитизируются от log injection.
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+## Поддерживаемые версии
+
+| Ветка | Minecraft | Версия мода | Статус |
+|---|---|---|---|
+| `main` / `26.4` | 26.4 «Deep Freeze» | `1.1.0+mc26.4` | актуальная |
+| `26.3` | 26.3 | `1.0.3+mc26.3` | предыдущая стабильная |
+| `26.2` | 26.2 | `1.0.x+mc26.2` | legacy (заморожена) |
+
+Модель веток и правило бекпортов — в [BRANCHING.md](BRANCHING.md);
+детали портирования — в `PORTING-26.4.md` и `PORTING-26.3.md`.
+
+## Требования
+
+- Minecraft 26.4
+- [Fabric Loader](https://fabricmc.net/use/) >= 0.20.1
+- [Fabric API](https://modrinth.com/mod/fabric-api) для 26.4
+
+## Сборка из исходников
+
+Нужен JDK 25 (Temurin) и Git.
+
+```
+gradlew.bat build
+```
+
+Артефакты появятся в `build/libs/`: `identity-lite-1.1.0+mc26.4.jar`
+и sources jar. Для запуска dev-клиента:
+
+```
+gradlew.bat runClient
+```
+
+Проверка расхождений между ветками версий:
+
+```
+python scripts/check-drift.py origin/26.3 origin/main
+```
+
+## Управление
+
+| Действие | Как |
+|---|---|
+| Открыть меню морфа | `~` (клавиша привязки «Morph» в настройках управления) |
+| Превратиться | выбрать иконку в меню или `/morph <игроки> <id> [true/false]` |
+| Вернуться в игрока | кнопка в меню или `/unmorph <игроки>` |
+
+Команды и меню требуют права GameMaster (оператор сервера).
+
+## Структура
+
+- `src/main/java/nl/coderix/` — общая часть: инициализация, сетевые
+  payload'ы, регистрация команд, `IMorphedPlayer` (единая точка доступа
+  к состоянию морфа).
+- `src/client/java/nl/coderix/client/` — клиент: меню морфа, keybinding,
+  миксины рендера и инвентаря.
+- `src/main/resources/` и `src/client/resources/` — метаданные и mixin-конфиги.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
