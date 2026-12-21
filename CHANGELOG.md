@@ -3,6 +3,22 @@
 All notable changes to Identity Lite, per Minecraft target version.
 Artifact versions follow `1.x.y+mc<version>`.
 
+## [Unreleased]
+
+### mc26.4
+
+- Morph menu: adult/baby variant toggle (checkbox next to the reset button)
+  instead of one mixed list with baby corner badges; Adult is the default
+  mode, Baby filters to babyable types. Grid starts below the button row
+  (2026-12-21, `c03611b`..`d5d70d4`).
+- Morph rendering: limbs now animate while walking. The morph entity never
+  ticks, so its `WalkAnimationState` stayed at zero; the render-dispatcher
+  mixin now points the morph at the player's `WalkAnimationState` for the
+  extract frame (borrow, not per-frame `update()` — per-frame updates spin
+  the legs several times faster than vanilla, which drives it once per
+  tick). Swing state borrowing is unchanged (2026-12-21, `d96fa30`,
+  `66b7fc0`).
+
 ## [1.1.0] - mc26.4
 
 Released 2026-12-15 (branch `26.4`, merged into `main` as `f4e6015`).

@@ -128,6 +128,11 @@ versions, снапшоты 1–2 и pre-releases) и сверить с точк�
       инвентаре/креативе: миксин ретаргечен на `EntityPortraitWidget`, в логе
       `CreativeMixin` отработал без ошибок. Анимации замаха (SwingState-хак) и
       высота глаз под Vulkan — визуально не подтверждены;
+- [x] Анимация ходьбы морфа (2026-12-21, вручную, ветка `26.4`): до фикса
+      `d96fa30`/`66b7fc0` ноги стояли (morph не тикает — `walkAnimation` не
+      обновлялся), после — конечности двигаются с нормальной скоростью
+      (`walkAnimation` подменяется на инстанс игрока на время extract);
+      проверено игроком в игре на Vulkan-бэкенде;
 - [x] `/morph` и `/unmorph`: смоук-тест `/morph <player> minecraft:allay` →
       `Morphed 1 player(s) into minecraft:allay`, `/unmorph` →
       `Unmorphed 1 player(s)`. Автодополнение и селекторы — не проверялись;
@@ -205,8 +210,9 @@ Vulkan-бэкенд (`renderpearl`).
 ## Оставшиеся проблемы и проверки
 
 1. Ручной чеклист не завершён: два клиента (синхронизация), dedicated server,
-   reconnect/reload persist, высота глаз и анимации замаха под Vulkan, F3-экран,
-   туман/рендер-дистанция.
+   reconnect/reload persist, высота глаз под Vulkan, F3-экран,
+   туман/рендер-дистанция. Анимация ходьбы проверена вручную 2026-12-21
+   (см. выше); анимация замаха (удар) под Vulkan — всё ещё не подтверждена.
 2. Ветки `26.2`/`26.3` не содержат версионно-agnostic правок 26.4
    (CI-конфиг, `scripts/check-drift.py`, `BRANCHING.md`, README) —
    `check-drift.py origin/26.3 origin/main` показывает 12 `ONLY-CURRENT`
