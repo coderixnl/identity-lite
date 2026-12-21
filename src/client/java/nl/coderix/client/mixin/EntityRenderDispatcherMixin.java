@@ -4,6 +4,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.WalkAnimationState;
 import nl.coderix.IMorphedPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,17 +44,26 @@ public class EntityRenderDispatcherMixin {
                 EntityRenderDispatcher dispatcher = (EntityRenderDispatcher) (Object) this;
                 LivingEntitySwingAccessor morphSwing = (LivingEntitySwingAccessor) morph;
                 LivingEntity.SwingState originalSwing = morphSwing.identityLite$getSwingState();
+                WalkAnimationState originalWalk = morphSwing.identityLite$getWalkAnimation();
                 EntityRenderState state;
                 try {
                     // 26.3 stores the hand, swing type and interpolated progress together.
                     // Borrow the player's state only while extracting this frame.
                     if (entity instanceof LivingEntity livingEntity) {
-                        morphSwing.identityLite$setSwingState(
-                                ((LivingEntitySwingAccessor) livingEntity).identityLite$getSwingState());
+                        LivingEntitySwingAccessor playerSwing =
+                                (LivingEntitySwingAccessor) livingEntity;
+                        morphSwing.identityLite$setSwingState(playerSwing.identityLite$getSwingState());
+                        // The morph entity never ticks, so its walk phase stays at zero;
+                        // point it at the player's WalkAnimationState for this frame so
+                        // phase and speed match the player exactly. Do NOT call update():
+                        // vanilla drives it once per tick, and per-frame updates would
+                        // spin the legs several times faster than normal.
+                        morphSwing.identityLite$setWalkAnimation(playerSwing.identityLite$getWalkAnimation());
                     }
                     state = dispatcher.extractEntity(morph, f);
                 } finally {
                     morphSwing.identityLite$setSwingState(originalSwing);
+                    morphSwing.identityLite$setWalkAnimation(originalWalk);
                 }
                 cir.setReturnValue(state);
             }

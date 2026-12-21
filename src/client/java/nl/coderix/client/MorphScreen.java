@@ -2,6 +2,7 @@ package nl.coderix.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -18,8 +19,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MorphScreen extends Screen {
+    private final List<MorphOption> allMorphs = new ArrayList<>();
     private final List<MorphOption> availableMorphs = new ArrayList<>();
     private int scrollOffset = 0;
+    // Adult shows every living type; Baby shows only babyable types.
+    // Default is Adult so the menu opens on the full list.
+    private boolean babyMode = false;
+    private Checkbox variantToggle;
     private static final int ICONS_PER_ROW = 6;
     private static final int ICON_SIZE = 40;
     private static final int PADDING = 10;
@@ -34,8 +40,8 @@ public class MorphScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        LOGGER.info("init(): level={}, existing={}", minecraft.level, availableMorphs.size());
-        if (minecraft.level != null && availableMorphs.isEmpty()) {
+        LOGGER.info("init(): level={}, existing={}", minecraft.level, allMorphs.size());
+        if (minecraft.level != null && allMorphs.isEmpty()) {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 try {
                     // 26.4: create(level, reason) returns null when canSpawn() fails
@@ -44,15 +50,15 @@ public class MorphScreen extends Screen {
                             new net.minecraft.world.entity.EntitySpawnRequest(net.minecraft.world.entity.EntitySpawnReason.COMMAND, true);
                     net.minecraft.world.entity.Entity entity = type.create(minecraft.level, request);
                     if (entity instanceof LivingEntity living) {
-                        living.setId(1000000 + availableMorphs.size());
-                        availableMorphs.add(new MorphOption(type, living, false));
+                        living.setId(1000000 + allMorphs.size());
+                        allMorphs.add(new MorphOption(type, living, false));
 
                         net.minecraft.world.entity.Entity babyEntity = type.create(minecraft.level, request);
                         if (babyEntity instanceof Mob babyMob) {
                             babyMob.setBaby(true);
                             if (babyMob.isBaby()) {
-                                babyMob.setId(1000000 + availableMorphs.size());
-                                availableMorphs.add(new MorphOption(type, babyMob, true));
+                                babyMob.setId(1000000 + allMorphs.size());
+                                allMorphs.add(new MorphOption(type, babyMob, true));
                             }
                         }
                     }
@@ -60,14 +66,48 @@ public class MorphScreen extends Screen {
                     LOGGER.warn("Failed to create morph for {}: {}", BuiltInRegistries.ENTITY_TYPE.getKey(type), e.toString());
                 }
             }
-            LOGGER.info("init(): collected {} morph options", availableMorphs.size());
+            LOGGER.info("init(): collected {} morph options", allMorphs.size());
         }
+        refreshOptions();
 
-        int startX = width / 2 - 100;
+        // Horizontal group centered on screen: reset button + variant
+        // checkbox side by side. Checkbox label shows the mode to switch
+        // TO; unchecked = Adult (default) mode.
+        int groupWidth = 200 + 10 + 90;
+        int groupX = width / 2 - groupWidth / 2;
         this.addRenderableWidget(Button.builder(Component.literal("Превратиться обратно в игрока"), button -> {
             ClientPlayNetworking.send(new MorphRequestPayload("", false));
             this.minecraft.setScreenAndShow(null);
-        }).bounds(startX, 10, 200, 20).build());
+        }).bounds(groupX, 10, 200, 20).build());
+
+        this.variantToggle = Checkbox.builder(
+                        Component.literal("Детские"), this.font)
+                .pos(groupX + 210, 10)
+                .selected(false)
+                .onValueChange((checkbox, value) -> setBabyMode(value))
+                .build();
+        this.addRenderableWidget(this.variantToggle);
+    }
+
+    private void setBabyMode(boolean baby) {
+        if (this.babyMode == baby) return;
+        this.babyMode = baby;
+        refreshOptions();
+        this.scrollOffset = 0;
+        // Label shows the mode you would switch to next.
+        if (this.variantToggle != null) {
+            this.variantToggle.setMessage(Component.literal(baby ? "Обычные" : "Детские"));
+        }
+    }
+
+    /** Rebuilds the visible option list for the active mode. */
+    private void refreshOptions() {
+        availableMorphs.clear();
+        for (MorphOption option : allMorphs) {
+            if (option.baby() == babyMode) {
+                availableMorphs.add(option);
+            }
+        }
     }
 
     @Override
@@ -114,10 +154,6 @@ public class MorphScreen extends Screen {
                 context.disableScissor();
             } catch (Exception e) {
                 context.centeredText(this.font, Component.literal(BuiltInRegistries.ENTITY_TYPE.getKey(option.type()).getPath()), x + ICON_SIZE / 2, y + ICON_SIZE / 2 - 4, 0xFFFFFF);
-            }
-
-            if (option.baby()) {
-                context.text(this.font, Component.literal("Д"), x + 2, y + 2, 0xFFFF55, true);
             }
 
             if (mouseX >= x && mouseX <= x + ICON_SIZE && mouseY >= y && mouseY <= y + ICON_SIZE) {
