@@ -3,12 +3,41 @@
 All notable changes to Identity Lite, per Minecraft target version.
 Artifact versions follow `1.x.y+mc<version>`.
 
-## [1.1.0] - mc26.4 (planned)
+## [1.1.0] - mc26.4
 
-- Port to Minecraft 26.4 "Deep Freeze" (Fabric API 0.169.1+26.4,
-  Fabric Loader >=0.20, Java 25).
-- Verify rendering under the new default Vulkan backend.
-- Real mod description and metadata in `fabric.mod.json` (was template text).
+Released 2026-12-15 (branch `26.4`, merged into `main` as `f4e6015`).
+Toolchain: Fabric API 0.169.4+26.4, Fabric Loader 0.20.1, Loom 1.20.2,
+Gradle 9.9.0 (wrapper), Java 25 (Temurin).
+
+- Port to Minecraft 26.4 "Deep Freeze".
+- Command API: `requires()` takes a `PermissionProviderCheck` (MC 26.4 rejects
+  raw lambdas via `CommandBox.convertNodePermissionCheck`); `/morph` entity
+  suggestions use `ServerOnlyCustomSuggestion`; the `baby` flag uses the
+  vanilla `BooleanArgument` instead of a raw `BoolArgumentType`.
+- Screen render API: `MorphScreen.extractRenderState` receives
+  `GuiGraphicsExtractor`, mouse handlers take `MouseButtonEvent`.
+- Morph menu: entity creation goes through `EntitySpawnRequest` with
+  `ignoreChecks`, because `EntityType.create(level, reason)` returns `null`
+  when `canSpawn()` fails (feature flags, peaceful-only mobs) -- this fixed an
+  empty morph list. Icons are fitted into 40x40 cells with per-entity scaling
+  and scissoring.
+- Inventory paper-doll: rendering moved to
+  `EntityPortraitWidget.extractEntityInInventoryFollowsMouse`, so the mixin is
+  retargeted from `InventoryScreen#extractEntityInInventoryFollowsMouse` to the
+  call site in `extractBackground`; `CreativeInventoryScreenMixin` covers
+  creative mode.
+- Rendering verified under the new default Vulkan backend (`renderpearl`).
+  The inherited `0xC0000005` client crash from the 26.3 port does not
+  reproduce (see PORTING-26.4.md).
+- Security: the network morph handler validates that the requested entity type
+  is a `LivingEntity` before applying it, and logged ids are sanitized against
+  log injection.
+- `fabric.mod.json`: real description, authors and contact links (was
+  example-mod template text).
+
+Known unverified checklist items: two-client synchronization, dedicated
+server, morph into an unknown/registry-removed id, eye height and swing
+animations under Vulkan, F3 screen.
 
 ## [1.0.3] - mc26.3
 
@@ -19,8 +48,10 @@ Artifact versions follow `1.x.y+mc<version>`.
 - Swing data moved into `LivingEntity.SwingState`; the client accessor borrows
   the player's swing state during morph render-state extraction.
 - Known issue: isolated `runClient` exited with native status 0xC0000005 on
-  Windows; full client startup unverified (see PORTING-26.3.md).
+  Windows; full client startup unverified (see PORTING-26.3.md). The crash did
+  not reproduce on the 26.4 port on the same hardware and driver, so the 26.3
+  branch is kept as-is rather than hotfixed.
 
 ## [1.0.x] - mc26.2 and earlier
 
-- Legacy implementation preserved on branch `26.2`.
+- Legacy implementation preserved on branch `26.2` (tag `26.2`).
