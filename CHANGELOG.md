@@ -3,10 +3,16 @@
 All notable changes to Identity Lite, per Minecraft target version.
 Artifact versions follow `1.x.y+mc<version>`.
 
-## [Unreleased]
+## [1.1.1] - mc26.4
 
-### mc26.4
+Released 2026-12-22 (branch `26.4`).
+Toolchain: Fabric API 0.169.4+26.4, Fabric Loader 0.20.1, Loom 1.20.2,
+Gradle 9.9.0 (wrapper), Java 25 (Temurin).
 
+- Localization: all user-visible strings moved into lang files (`ru_ru`,
+  `en_us`) via `Component.translatable` — screen title, buttons, toggle
+  labels, permission overlay and all `/morph` feedback messages
+  (2026-12-22, `434b0df`).
 - Morph menu: adult/baby variant toggle (checkbox next to the reset button)
   instead of one mixed list with baby corner badges; Adult is the default
   mode, Baby filters to babyable types. Grid starts below the button row
@@ -18,6 +24,8 @@ Artifact versions follow `1.x.y+mc<version>`.
   the legs several times faster than vanilla, which drives it once per
   tick). Swing state borrowing is unchanged (2026-12-21, `d96fa30`,
   `66b7fc0`).
+
+## [Unreleased]
 
 ## [1.1.0] - mc26.4
 
