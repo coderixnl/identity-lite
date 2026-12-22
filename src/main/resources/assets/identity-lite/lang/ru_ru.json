@@ -1,0 +1,12 @@
+{
+  "key.identity_lite.morph": "Выбор морфа",
+  "screen.identity_lite.morph": "Выбор моба",
+  "button.identity_lite.unmorph": "Превратиться обратно в игрока",
+  "button.identity_lite.babies": "Детские",
+  "button.identity_lite.adults": "Обычные",
+  "message.identity_lite.no_permission": "Вы должны быть администратором для использования этого меню.",
+  "command.identity_lite.morph.success": "Превратил %s игрока(ов) в %s",
+  "command.identity_lite.morph.success.baby": "Превратил %s игрока(ов) в детёныша: %s",
+  "command.identity_lite.morph.unknown_type": "Неизвестный или не-живой тип сущности: %s",
+  "command.identity_lite.unmorph.success": "Расформатил %s игрока(ов)"
+}

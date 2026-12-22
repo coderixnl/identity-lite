@@ -31,7 +31,7 @@ public class MorphScreen extends Screen {
     private static final int PADDING = 10;
 
     public MorphScreen() {
-        super(Component.literal("Выбор моба"));
+        super(Component.translatable("screen.identity_lite.morph"));
     }
 
     private static final org.slf4j.Logger LOGGER =
@@ -75,13 +75,13 @@ public class MorphScreen extends Screen {
         // TO; unchecked = Adult (default) mode.
         int groupWidth = 200 + 10 + 90;
         int groupX = width / 2 - groupWidth / 2;
-        this.addRenderableWidget(Button.builder(Component.literal("Превратиться обратно в игрока"), button -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("button.identity_lite.unmorph"), button -> {
             ClientPlayNetworking.send(new MorphRequestPayload("", false));
             this.minecraft.setScreenAndShow(null);
         }).bounds(groupX, 10, 200, 20).build());
 
         this.variantToggle = Checkbox.builder(
-                        Component.literal("Детские"), this.font)
+                        Component.translatable("button.identity_lite.babies"), this.font)
                 .pos(groupX + 210, 10)
                 .selected(false)
                 .onValueChange((checkbox, value) -> setBabyMode(value))
@@ -96,7 +96,7 @@ public class MorphScreen extends Screen {
         this.scrollOffset = 0;
         // Label shows the mode you would switch to next.
         if (this.variantToggle != null) {
-            this.variantToggle.setMessage(Component.literal(baby ? "Обычные" : "Детские"));
+            this.variantToggle.setMessage(Component.translatable(baby ? "button.identity_lite.adults" : "button.identity_lite.babies"));
         }
     }
 

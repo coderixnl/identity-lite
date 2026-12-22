@@ -3,6 +3,7 @@ package nl.coderix.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -46,7 +47,7 @@ public class IdentityLiteClient implements ClientModInitializer {
 				if (client.player != null && client.player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
 					client.setScreenAndShow(new MorphScreen());
 				} else if (client.player != null) {
-					client.player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Вы должны быть администратором для использования этого меню."));
+					client.player.sendOverlayMessage(Component.translatable("message.identity_lite.no_permission"));
 				}
 			}
 		});

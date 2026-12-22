@@ -1,0 +1,12 @@
+{
+  "key.identity_lite.morph": "Morph selection",
+  "screen.identity_lite.morph": "Mob selection",
+  "button.identity_lite.unmorph": "Turn back into a player",
+  "button.identity_lite.babies": "Babies",
+  "button.identity_lite.adults": "Adults",
+  "message.identity_lite.no_permission": "You must be an operator to use this menu.",
+  "command.identity_lite.morph.success": "Morphed %s player(s) into %s",
+  "command.identity_lite.morph.success.baby": "Morphed %s player(s) into baby %s",
+  "command.identity_lite.morph.unknown_type": "Unknown or non-living entity type: %s",
+  "command.identity_lite.unmorph.success": "Unmorphed %s player(s)"
+}

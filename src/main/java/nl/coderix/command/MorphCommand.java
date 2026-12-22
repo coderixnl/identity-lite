@@ -90,8 +90,8 @@ public class MorphCommand {
                                 syncMorph(player);
                             }
 
-                            source.sendSuccess(() -> Component.literal(
-                                    "Unmorphed " + targets.size() + " player(s)"
+                            source.sendSuccess(() -> Component.translatable(
+                                    "command.identity_lite.unmorph.success", targets.size()
                             ), true);
                             return targets.size();
                         }))
@@ -101,7 +101,7 @@ public class MorphCommand {
     private static int morph(CommandSourceStack source, Collection<ServerPlayer> targets, Identifier id, boolean baby) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
         if (type == null || !isLivingEntityType(source.getLevel(), type)) {
-            source.sendFailure(Component.literal("Unknown or non-living entity type: " + id));
+            source.sendFailure(Component.translatable("command.identity_lite.morph.unknown_type", id.toString()));
             return 0;
         }
 
@@ -118,9 +118,9 @@ public class MorphCommand {
         }
 
         String morphId = EntityType.getKey(type).toString();
-        String suffix = actualBaby ? " (baby)" : "";
-        source.sendSuccess(() -> Component.literal(
-                "Morphed " + targets.size() + " player(s) into " + morphId + suffix
+        String successKey = actualBaby ? "command.identity_lite.morph.success.baby" : "command.identity_lite.morph.success";
+        source.sendSuccess(() -> Component.translatable(
+                successKey, targets.size(), morphId
         ), true);
         return targets.size();
     }
