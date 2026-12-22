@@ -9,7 +9,7 @@ Gradle multi-project setup (common + per-version modules).
 
 | Branch | Role |
 |---|---|
-| `main` | Version-agnostic files only: README, LICENSE, CI config, docs tooling |
+| `main` | Version-agnostic files only: README, LICENSE, CI config, docs tooling, openspec |
 | `26.2` | Legacy, frozen (bugfixes only if critically needed) |
 | `26.3` | Current stable release |
 | `26.4` | Next target; becomes stable after release |
@@ -17,6 +17,22 @@ Gradle multi-project setup (common + per-version modules).
 Each version branch is buildable and releasable on its own.
 The mod version is encoded in `gradle.properties` (`mod_version`) and the
 artifact carries the MC version via build metadata (`1.1.0+mc26.4`).
+
+## OpenSpec placement
+
+OpenSpec artifacts (`openspec/specs/`, `openspec/changes/`, `openspec/config.yaml`)
+describe behavior that is version-agnostic: requirements and scenarios are
+written against mod concepts (menu, sync, commands), not MC APIs. Therefore:
+
+- **OpenSpec lives on `main` only.** Version branches never carry it; do not
+  cherry-pick specs into `26.x`, and do not expect them there.
+- Baseline specs in `openspec/specs/` document the behavior as implemented on
+  the version branches; deltas in changes describe intended behavior changes.
+- After a change is archived on `main`, implement it on the version branch
+  where it lands (normal backport rule applies to the code).
+- `scripts/check-drift.py` flags openspec files as `ONLY-CURRENT` on `main` —
+  that is expected, not a missed backport. Treat those lines as noise unless a
+  version branch gained openspec files.
 
 ## Backport rule (the one rule that matters)
 
