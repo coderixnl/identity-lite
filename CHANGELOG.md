@@ -3,6 +3,22 @@
 All notable changes to Identity Lite, per Minecraft target version.
 Artifact versions follow `1.x.y+mc<version>`.
 
+## [1.1.2] - mc26.4.1
+
+Released 2026-12-25 (branch `26.4`).
+Toolchain: Fabric API 0.170.1+26.4.1, Fabric Loader 0.20.1, Loom 1.20.2,
+Gradle 9.9.0 (wrapper), Java 25 (Temurin).
+
+- Minecraft 26.4.1 support (Mojang hotfix, no mapping/API changes). No code
+  changes: a byte-level comparison of the 26.4 and 26.4.1 deobf jars (CRC of
+  every entry) shows the client (15607 classes) and common (18231 classes)
+  are identical except one added data-fix class
+  (`ClearLevelChunkHeightmapsFix`, applied by the datafixer to old worlds).
+  All seven mixin targets are unchanged, so mixins apply identically on
+  26.4.0 and 26.4.1; `fabric.mod.json` keeps `"minecraft": "~26.4"`, which
+  covers both patch versions.
+- Fabric API bumped to 0.170.1+26.4.1 (latest for 26.4.1).
+
 ## [1.1.1] - mc26.4
 
 Released 2026-12-22 (branch `26.4`).
