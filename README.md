@@ -27,7 +27,7 @@
 
 | Ветка | Minecraft | Версия мода | Статус |
 |---|---|---|---|
-| `main` / `26.4` | 26.4 «Deep Freeze» | `1.1.0+mc26.4` | актуальная |
+| `main` / `26.4` | 26.4 / 26.4.1 «Deep Freeze» | `1.1.2+mc26.4.1` | актуальная |
 | `26.3` | 26.3 | `1.0.3+mc26.3` | предыдущая стабильная |
 | `26.2` | 26.2 | `1.0.x+mc26.2` | legacy (заморожена) |
 
@@ -36,9 +36,9 @@
 
 ## Требования
 
-- Minecraft 26.4
+- Minecraft 26.4 / 26.4.1
 - [Fabric Loader](https://fabricmc.net/use/) >= 0.20.1
-- [Fabric API](https://modrinth.com/mod/fabric-api) для 26.4
+- [Fabric API](https://modrinth.com/mod/fabric-api) для 26.4 / 26.4.1
 
 ## Сборка из исходников
 
@@ -48,7 +48,7 @@
 gradlew.bat build
 ```
 
-Артефакты появятся в `build/libs/`: `identity-lite-1.1.0+mc26.4.jar`
+Артефакты появятся в `build/libs/`: `identity-lite-1.1.2+mc26.4.1.jar`
 и sources jar. Для запуска dev-клиента:
 
 ```
